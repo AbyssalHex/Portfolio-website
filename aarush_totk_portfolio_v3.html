@@ -1,0 +1,382 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --em:#284139;--wa:#809076;--kh:#F8D794;--ea:#BB6830;--no:#111A19;
+  --eml:#3a5a4e;--khmut:#e8c870;--wal:#a0b090;
+}
+.app{font-family:'EB Garamond',Georgia,serif;background:var(--no);color:var(--kh);border-radius:10px;overflow:hidden;border:1px solid var(--em);position:relative;width:100%;min-height:560px;}
+.screen{display:none;width:100%;height:100%;}
+.screen.on{display:block;}
+
+/* ── TITLE ── */
+#ts{position:relative;min-height:560px;background:var(--no);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#ts canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.25;}
+.tc{position:relative;z-index:2;text-align:center;padding:40px 20px;}
+.tey{font-family:'Cinzel',serif;font-size:11px;letter-spacing:4px;color:var(--wa);margin-bottom:12px;text-transform:uppercase;}
+.tn{font-family:'Cinzel',serif;font-size:clamp(30px,6vw,52px);font-weight:700;color:var(--kh);letter-spacing:3px;line-height:1.1;}
+.ts2{font-family:'Cinzel',serif;font-size:clamp(11px,2vw,15px);letter-spacing:6px;color:var(--ea);text-transform:uppercase;margin-top:8px;}
+.tdiv{width:100px;height:1px;background:var(--ea);margin:24px auto;}
+.ttag{font-style:italic;font-size:15px;color:var(--wal);margin-bottom:36px;}
+.sbtn{font-family:'Cinzel',serif;font-size:12px;letter-spacing:3px;color:var(--no);background:var(--ea);border:none;padding:11px 32px;border-radius:3px;cursor:pointer;text-transform:uppercase;transition:all .2s;animation:pulse 2s infinite;}
+.sbtn:hover{background:var(--kh);transform:scale(1.04);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.65;}}
+.tsub{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--wa);margin-top:32px;text-transform:uppercase;}
+
+/* ── MAP ── */
+#ms{position:relative;min-height:560px;}
+.topbar{background:rgba(17,26,25,.97);border-bottom:1px solid var(--em);display:flex;align-items:center;justify-content:space-between;padding:9px 18px;position:relative;z-index:10;}
+.tbtn{font-family:'Cinzel',serif;font-size:10px;letter-spacing:1.5px;color:var(--kh);background:transparent;border:1px solid var(--eml);padding:5px 14px;border-radius:3px;cursor:pointer;text-transform:uppercase;transition:all .15s;}
+.tbtn:hover{background:var(--em);border-color:var(--ea);}
+.tctr{font-family:'Cinzel',serif;font-size:12px;letter-spacing:3px;color:var(--wa);text-transform:uppercase;}
+.mapwrap{position:relative;overflow:hidden;height:490px;}
+.mapwrap img{width:100%;height:100%;object-fit:cover;display:block;}
+.pinlayer{position:absolute;inset:0;pointer-events:none;}
+
+/* pins */
+.pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;pointer-events:all;transition:transform .15s;}
+.pin:hover{transform:translate(-50%,-100%) scale(1.2);}
+.pin svg{display:block;}
+.pin-label{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:rgba(17,26,25,.95);border:1px solid var(--ea);border-radius:3px;padding:3px 8px;white-space:nowrap;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.5px;color:var(--kh);opacity:0;transition:opacity .15s;pointer-events:none;}
+.pin:hover .pin-label{opacity:1;}
+
+/* overlays */
+.overlay{display:none;position:absolute;inset:0;z-index:20;background:rgba(17,26,25,.97);overflow-y:auto;animation:fi .2s;}
+@keyframes fi{from{opacity:0;}to{opacity:1;}}
+.panel{display:none;position:absolute;inset:0;z-index:30;background:var(--no);animation:sl .25s ease-out;}
+@keyframes sl{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+.panel.fromleft{animation:sll .25s ease-out;}
+@keyframes sll{from{opacity:0;transform:translateX(-30px);}to{opacity:1;transform:translateX(0);}}
+.panel-hdr{background:#0e1512;border-bottom:1px solid var(--em);display:flex;align-items:center;justify-content:space-between;padding:10px 20px;flex-shrink:0;}
+.panel-title{font-family:'Cinzel',serif;font-size:15px;letter-spacing:2px;color:var(--kh);}
+.back-btn{font-family:'Cinzel',serif;font-size:10px;letter-spacing:1.5px;color:var(--wa);background:transparent;border:1px solid var(--eml);padding:4px 12px;border-radius:3px;cursor:pointer;text-transform:uppercase;transition:all .15s;flex-shrink:0;}
+.back-btn:hover{background:var(--em);}
+.panel-body{padding:20px;overflow-y:auto;max-height:430px;}
+
+/* detail */
+.det-cat{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:2px 8px;border-radius:2px;margin-bottom:10px;display:inline-block;}
+.det-title{font-family:'Cinzel',serif;font-size:17px;font-weight:600;color:var(--kh);margin-bottom:5px;line-height:1.3;}
+.det-venue{font-size:12px;color:var(--ea);font-family:'Cinzel',serif;margin-bottom:14px;}
+.det-divider{border:none;border-top:1px solid var(--em);margin:12px 0;}
+.det-body{font-size:14px;line-height:1.8;color:#b8c8a8;margin-bottom:12px;}
+.det-body em{color:var(--wa);font-style:italic;}
+.tags{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{font-size:10px;font-family:'Cinzel',serif;letter-spacing:.5px;background:var(--em);border:1px solid var(--eml);color:var(--wal);padding:2px 8px;border-radius:2px;}
+
+/* research log items */
+.rl-item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #1a2520;}
+.rl-icon{width:34px;height:34px;background:var(--em);border:1px solid var(--eml);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;}
+.rl-meta{flex:1;}
+.rl-title{font-family:'Cinzel',serif;font-size:12px;color:var(--kh);margin-bottom:2px;line-height:1.3;}
+.rl-venue{font-size:11px;color:var(--ea);margin-bottom:4px;}
+.rl-desc{font-size:12px;color:var(--wal);line-height:1.6;}
+.badge{font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;padding:1px 7px;border-radius:2px;text-transform:uppercase;margin-left:6px;vertical-align:middle;}
+.badge.pub{background:var(--em);color:var(--wal);}
+.badge.cert{background:#2a1e0a;color:#d4a860;border:1px solid var(--ea);}
+
+/* contact */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px;}
+.ccard{background:var(--em);border:1px solid var(--eml);border-radius:5px;padding:14px;}
+.ccard-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--wa);text-transform:uppercase;margin-bottom:5px;}
+.ccard-val{font-size:13px;color:var(--kh);}
+.ccard-val a{color:var(--ea);text-decoration:none;}
+.ccard-val a:hover{color:var(--kh);}
+.roles-section{border-top:1px solid var(--em);padding-top:14px;}
+.roles-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--wa);text-transform:uppercase;margin-bottom:10px;}
+.role-item{font-size:13px;color:var(--wal);line-height:2;}
+</style>
+
+<div class="app" id="app">
+
+<!-- TITLE SCREEN -->
+<div class="screen on" id="ts">
+  <canvas id="tc"></canvas>
+  <div class="tc">
+    <div class="tey">The Legend of</div>
+    <div class="tn">AARUSH<br>GUHA CHAUDHURI</div>
+    <div class="ts2">Chronicles of Commerce</div>
+    <div class="tdiv"></div>
+    <div class="ttag">Scholar · Storyteller · Leader</div>
+    <button class="sbtn" onclick="showMap()">— Begin Journey —</button>
+    <div class="tsub">B.Com. (Hons.) · Amity University, Punjab · 2023–Present</div>
+  </div>
+</div>
+
+<!-- MAP SCREEN -->
+<div class="screen" id="ms">
+  <div class="topbar">
+    <button class="tbtn" onclick="showPanel('rp','left')">&#9665; Research Log</button>
+    <div class="tctr">World Map</div>
+    <button class="tbtn" onclick="showPanel('cp','right')">Contact Me &#9655;</button>
+  </div>
+  <div class="mapwrap" id="mapwrap">
+    <img id="mapimg" src="" alt="map"/>
+    <div class="pinlayer" id="pinlayer"></div>
+
+    <!-- detail overlay -->
+    <div class="overlay" id="detov">
+      <div style="padding:18px;">
+        <button class="back-btn" onclick="closeDetail()" style="margin-bottom:16px;">&#9664; Back to Map</button>
+        <div id="detcontent"></div>
+      </div>
+    </div>
+
+    <!-- research panel -->
+    <div class="panel" id="rp" style="display:flex;flex-direction:column;">
+      <div class="panel-hdr">
+        <div class="panel-title">Research Log</div>
+        <button class="back-btn" onclick="closePanel('rp')">&#9664; Map</button>
+      </div>
+      <div class="panel-body">
+        <div class="rl-item">
+          <div class="rl-icon">&#128221;</div>
+          <div class="rl-meta">
+            <div class="rl-title">Greenwashing in the Energy Sector <span class="badge pub">Published</span></div>
+            <div class="rl-venue">XLRI Business Ethics Conference · Scopus-indexed Journal</div>
+            <div class="rl-desc">Presented and published at XLRI Jamshedpur's inaugural Business Ethics Conference. Featured in <em>Ethical Leadership and Sustainable Practices</em> — examining deceptive environmental claims in the energy industry.</div>
+          </div>
+        </div>
+        <div class="rl-item">
+          <div class="rl-icon">&#127891;</div>
+          <div class="rl-meta">
+            <div class="rl-title">Inbound Marketing <span class="badge cert">Certification</span></div>
+            <div class="rl-venue">HubSpot Academy · February 2025</div>
+            <div class="rl-desc">Certified in inbound marketing methodology covering content strategy, lead nurturing, and conversion optimisation.</div>
+          </div>
+        </div>
+        <div class="rl-item">
+          <div class="rl-icon">&#9741;</div>
+          <div class="rl-meta">
+            <div class="rl-title">Level 1 Blockchain Developer <span class="badge cert">Certification</span></div>
+            <div class="rl-venue">Crewsphere ICP Hub India · December 2024</div>
+            <div class="rl-desc">Completed Level 1 blockchain development certification focused on the Internet Computer Protocol ecosystem.</div>
+          </div>
+        </div>
+        <div class="rl-item">
+          <div class="rl-icon">&#127775;</div>
+          <div class="rl-meta">
+            <div class="rl-title">B.Com. (Hons.) · CGPA 8.05/10 <span class="badge pub">Top 10</span></div>
+            <div class="rl-venue">Amity University, Punjab · 2023–Present</div>
+            <div class="rl-desc">Ranked in the top 10 of the batch at the School of Business Administration. Class XII: 89% (Top 1%).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- contact panel -->
+    <div class="panel" id="cp" style="display:flex;flex-direction:column;">
+      <div class="panel-hdr">
+        <div class="panel-title">Contact Me</div>
+        <button class="back-btn" onclick="closePanel('cp')">Map &#9654;</button>
+      </div>
+      <div class="panel-body">
+        <div class="cgrid">
+          <div class="ccard">
+            <div class="ccard-label">Email</div>
+            <div class="ccard-val"><a href="mailto:aarush.gc.25@gmail.com">aarush.gc.25@gmail.com</a></div>
+          </div>
+          <div class="ccard">
+            <div class="ccard-label">Phone</div>
+            <div class="ccard-val">+91 9780613884</div>
+          </div>
+          <div class="ccard">
+            <div class="ccard-label">LinkedIn</div>
+            <div class="ccard-val"><a href="https://www.linkedin.com/in/aarush-guha-chaudhuri/" target="_blank">aarush-guha-chaudhuri</a></div>
+          </div>
+          <div class="ccard">
+            <div class="ccard-label">Based In</div>
+            <div class="ccard-val">Punjab · Open to relocation</div>
+          </div>
+          <div class="ccard">
+            <div class="ccard-label">Languages</div>
+            <div class="ccard-val">English · Hindi · Bengali</div>
+          </div>
+          <div class="ccard">
+            <div class="ccard-label">Date of Birth</div>
+            <div class="ccard-val">25 August 2005</div>
+          </div>
+        </div>
+        <div class="roles-section">
+          <div class="roles-label">Current Positions</div>
+          <div class="role-item">President, Technometer Club — Amity University (Jan 2026–Present)</div>
+          <div class="role-item">General Secretary, Rotaract Club — Amity University (Sep 2025–Present)</div>
+          <div class="role-item">Student Placement Representative — Amity University (Apr 2025–Present)</div>
+          <div class="role-item">Class Representative, B.Com. (Hons.) — Amity University (Oct 2023–Present)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const MAP_B64 = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAKjBLADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6pooooA";
+
+const pins = [
+  { id:'edu',   pct:[25,22], color:'#809076', label:'Education',    shape:'hex' },
+  { id:'intern',pct:[46,14], color:'#BB6830', label:'Internships',  shape:'drop' },
+  { id:'xlri',  pct:[62,42], color:'#8a6aaa', label:'Research Paper', shape:'drop' },
+  { id:'lead',  pct:[28,56], color:'#5a8a6a', label:'Leadership',  shape:'drop' },
+  { id:'pos',   pct:[46,55], color:'#F8D794', label:'Positions of Responsibility', shape:'drop' },
+  { id:'comp',  pct:[68,55], color:'#BB6830', label:'Competitions',shape:'drop' },
+  { id:'extra', pct:[46,73], color:'#5a8a6a', label:'Extracurriculars', shape:'drop' },
+  { id:'vol',   pct:[72,73], color:'#809076', label:'Volunteering', shape:'drop' },
+];
+
+const details = {
+  edu:{
+    cat:'Education', catColor:'#809076', catBg:'#1a2518',
+    title:'Academic Background',
+    venue:'2016–Present · Mohali & Punjab',
+    body:'B.Com. (Hons.), Amity University Punjab — CGPA 8.05/10, Top 10 of Batch (2023–Present). Class XII, DAV Public Senior Secondary School Mohali — 89%, Top 1% (2021–2023). Class X, Vivek High School Mohali — 75% (2016–2021).',
+    contrib:'Maintained consistent academic excellence while taking on significant leadership responsibilities.',
+    tags:['B.Com. (Hons.)','CGPA 8.05','Top 10 Batch','DAV School','Vivek High School']
+  },
+  intern:{
+    cat:'Internships', catColor:'#BB6830', catBg:'#2a1408',
+    title:'Internship Experience',
+    venue:'Daily Post Punjab (2023) · Radio Mirchi (2025)',
+    body:'<strong>Radio Mirchi (June 2025):</strong> Produced ~60 Outdoor Broadcasts, contributed to the award-winning HIM-fluencer activity (3,00,000+ Instagram views, ~50% social reach growth). Edited audio/video (Premiere Pro, Vegas Pro), supported live shows and celebrity interviews. Recognised in a cluster-wide email and national-level presentation.<br><br><strong>Daily Post Punjab (June 2023):</strong> Created thumbnails, managed YouTube/Instagram/Facebook uploads with strategic tagging and scheduling, maintained content calendars.',
+    contrib:'Hands-on experience across broadcast and digital media at two major Indian media organisations.',
+    tags:['Radio Mirchi','Daily Post','Content Strategy','Adobe Premiere Pro','Social Media','OB Production']
+  },
+  xlri:{
+    cat:'Research Publication', catColor:'#8a6aaa', catBg:'#1e1530',
+    title:'Greenwashing in the Energy Sector',
+    venue:'XLRI Jamshedpur · Business Ethics Conference · Scopus-indexed',
+    body:'Presented and published a research paper at XLRI Jamshedpur\'s inaugural Business Ethics Conference. The paper examines deceptive environmental marketing practices in the energy sector. Published in <em>Ethical Leadership and Sustainable Practices</em>, a Scopus-indexed academic journal.',
+    contrib:'First-authored research presented at a premier B-school conference and indexed in Scopus.',
+    tags:['Greenwashing','Business Ethics','Scopus-indexed','Energy Sector','XLRI','Research Publication']
+  },
+  lead:{
+    cat:'Leadership', catColor:'#5a8a6a', catBg:'#102018',
+    title:'Positions of Responsibility',
+    venue:'Amity University, Punjab · 2023–Present',
+    body:'President, Technometer Club (Jan 2026–Present). General Secretary, Rotaract Club (Sep 2025–Present). Student Placement Representative, Career Guidance & Placement Cell (Apr 2025–Present). Vice President, Technometer Club (Aug–Jan 2025–26). Class Representative, B.Com. (Hons.) (Oct 2023–Present). Sergeant-At-Arms, Rotaract Club (Nov 2024–Sep 2025). Interim Club Lead, Technometer Club (Nov 2024–Aug 2025).',
+    contrib:'Held seven distinct leadership positions simultaneously, demonstrating exceptional organisational ability.',
+    tags:['President','General Secretary','Rotaract Club','Technometer Club','Placement Cell','Class Representative']
+  },
+  pos:{
+    cat:'Extracurriculars', catColor:'#c8a840', catBg:'#1e1a08',
+    title:'Extracurricular Activities',
+    venue:'2020–Present · Rotary & National Level',
+    body:'Part of the organising and anchoring team for the first Rotary Peace Summit "Peace Is Possible," organised by Rotary District 3080 with Amity University Punjab. Part of the organising team for Tricity RYLA (Rotary Youth Leadership Award) InteractFest 2024. Member of the Punjab squad for Prime Minister\'s Pariksha Pe Charcha 2020. Submitted essays for PPC 2022 and PPC 2023.',
+    contrib:'Active participant in national-level civic and leadership initiatives since 2020.',
+    tags:['Rotary District 3080','Peace Summit','RYLA','PM Pariksha Pe Charcha','Anchoring','Event Organisation']
+  },
+  comp:{
+    cat:'Competitions & Awards', catColor:'#BB6830', catBg:'#2a1408',
+    title:'Participations & Achievements',
+    venue:'2023–2025 · Regional & National Level · 11 Wins',
+    body:'2nd Runner Up — NIPM National Business Quiz, Lloyd Business School 2025. Winner — NIPM Business Quiz Northern Region, Amity 2025. Winner — Vox Veritas Debate, Plaksha University 2025. Winner — Pitch Arena, LM Thapar Dera Bassi 2025. Winner — VentureVault 2.0 Ideathon, Amity 2024. Winner — Debate under Viksit Bharat 2025. Winner — Open Mic, Anti-Ragging Week UGC, Amity 2025. 1st Runner Up — War of Words, Kaladhara 2025. Winner — Ideathon, Amity\'s Got Talent 2023. 1st Runner Up — Extempore, Amity\'s Got Talent 2023. Asian Parliamentary Debate, Panjab University 2023.',
+    contrib:'Represented Amity University at regional and national competitions across debate, business, and ideation.',
+    tags:['NIPM','Debate','Business Quiz','Ideathon','Plaksha University','LM Thapar','Vox Veritas']
+  },
+  extra:{
+    cat:'Leadership', catColor:'#5a8a6a', catBg:'#102018',
+    title:'Extracurricular Highlights',
+    venue:'2020–2025',
+    body:'Rotary Peace Summit — Part of the organising and anchoring team for "Peace Is Possible," the first Rotary Peace Summit, organised by Rotary District 3080 with Amity University Punjab.<br><br>RYLA — Part of the organising team for Tricity RYLA (Rotary Youth Leadership Award) InteractFest 2024, by Rotary International District 3080 and Rotary Club Chandigarh Uptown.<br><br>PM Pariksha Pe Charcha — Member of Punjab squad for PM Modi\'s Pariksha pe Charcha 2020. Also submitted essays for PPC 2022 and PPC 2023.',
+    contrib:'Active civic leader across national platforms since 2020.',
+    tags:['Peace Summit','RYLA','PM Pariksha Pe Charcha','Rotary','Leadership','National Level']
+  },
+  vol:{
+    cat:'Volunteering', catColor:'#809076', catBg:'#1a2518',
+    title:'Volunteering',
+    venue:'2023–2025 · Chandigarh & Punjab',
+    body:'Blood donor at voluntary camp organised by PGIMER Chandigarh\'s Dept. of Transfusion Medicine at Amity University Punjab.<br><br>Volunteer for National Seminar & Workshop on Sustainable Transitions by NABARD, PSCST, and Amity School of Earth and Environmental Sciences (ASEES).<br><br>Member of organising team and donor at Rotary Club Chandigarh Uptown\'s blood donation camp (21 May 2025).',
+    contrib:'Consistent community service volunteer across health and sustainability initiatives.',
+    tags:['Blood Donation','PGIMER','NABARD','Rotary Club','Community Service','Sustainability']
+  }
+};
+
+function drawTitle(){
+  const c=document.getElementById('tc');
+  const w=c.parentElement.offsetWidth,h=c.parentElement.offsetHeight||560;
+  c.width=w;c.height=h;
+  const cx=c.getContext('2d');
+  cx.fillStyle='#111A19';cx.fillRect(0,0,w,h);
+  const ox=w/2,oy=h/2;
+  const radii=[Math.min(w,h)*.38,Math.min(w,h)*.28,Math.min(w,h)*.18];
+  radii.forEach((r,i)=>{
+    cx.beginPath();cx.arc(ox,oy,r,0,Math.PI*2);
+    cx.strokeStyle=i===0?'#F8D794':i===1?'#BB6830':'#809076';
+    cx.lineWidth=.5;cx.stroke();
+  });
+  const lines=[[ox,oy-radii[0],ox,oy+radii[0]],[ox-radii[0],oy,ox+radii[0],oy]];
+  lines.forEach(l=>{cx.beginPath();cx.moveTo(l[0],l[1]);cx.lineTo(l[2],l[3]);cx.strokeStyle='#F8D794';cx.lineWidth=.3;cx.globalAlpha=.5;cx.stroke();cx.globalAlpha=1;});
+  cx.beginPath();cx.arc(ox,oy,8,0,Math.PI*2);cx.fillStyle='#BB6830';cx.globalAlpha=.5;cx.fill();cx.globalAlpha=1;
+  cx.beginPath();cx.arc(ox,oy,3,0,Math.PI*2);cx.fillStyle='#F8D794';cx.globalAlpha=.7;cx.fill();cx.globalAlpha=1;
+}
+
+function showMap(){
+  document.getElementById('ts').classList.remove('on');
+  const ms=document.getElementById('ms');
+  ms.classList.add('on');
+  loadMap();
+}
+
+function loadMap(){
+  const img=document.getElementById('mapimg');
+  if(!img.src||img.src===''){
+    img.src='data:image/jpeg;base64,'+MAP_FULL;
+    img.onload=buildPins;
+  } else {
+    buildPins();
+  }
+}
+
+function buildPins(){
+  const layer=document.getElementById('pinlayer');
+  layer.innerHTML='';
+  const w=layer.offsetWidth, h=layer.offsetHeight;
+  pins.forEach(p=>{
+    const el=document.createElement('div');
+    el.className='pin';
+    el.style.left=(p.pct[0]/100*w)+'px';
+    el.style.top=(p.pct[1]/100*h)+'px';
+    const col=p.color;
+    el.innerHTML=`<div class="pin-label">${p.label}</div>
+      <svg width="28" height="38" viewBox="0 0 28 38">
+        <path d="M14 2 C7 2 2 8 2 15 C2 24 14 36 14 36 C14 36 26 24 26 15 C26 8 21 2 14 2Z"
+          fill="${col}" stroke="#F8D794" stroke-width="1.2"/>
+        <circle cx="14" cy="15" r="5" fill="rgba(17,26,25,0.7)"/>
+      </svg>`;
+    el.onclick=()=>showDetail(p.id);
+    layer.appendChild(el);
+  });
+}
+
+window.addEventListener('resize',()=>{
+  if(document.getElementById('ms').classList.contains('on')) buildPins();
+  drawTitle();
+});
+
+function showDetail(id){
+  const d=details[id];
+  if(!d)return;
+  const tagsHtml=d.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  document.getElementById('detcontent').innerHTML=`
+    <div class="det-cat" style="background:${d.catBg};color:${d.catColor};border:1px solid ${d.catColor};">${d.cat}</div>
+    <div class="det-title">${d.title}</div>
+    <div class="det-venue">${d.venue}</div>
+    <hr class="det-divider">
+    <div class="det-body">${d.body}</div>
+    <div class="det-body"><em>Contribution: ${d.contrib}</em></div>
+    <div class="tags">${tagsHtml}</div>`;
+  document.getElementById('detov').style.display='block';
+}
+function closeDetail(){document.getElementById('detov').style.display='none';}
+function showPanel(id,dir){
+  const p=document.getElementById(id);
+  p.style.display='flex';
+  if(dir==='left')p.classList.add('fromleft');else p.classList.remove('fromleft');
+}
+function closePanel(id){document.getElementById(id).style.display='none';}
+
+drawTitle();
+</script>
+<script>
+const MAP_FULL="/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAKjBLADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6pooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA";
+</script>
